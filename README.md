@@ -1,0 +1,27 @@
+# Mandarin words
+
+A small phone-friendly app for learning HSK 1 vocabulary lesson by lesson.
+
+- All 15 lessons of HSK Standard Course 1, plus numbers 0 to 10, with characters, pinyin and English.
+- Add your own words to any lesson or to "My words".
+- Practise with flashcards and four quiz types, filtered by lesson.
+- Tracks which words are new, being learned, learned, and due for review.
+- Tap a word to hear it in Mandarin, using your device's Chinese voice.
+
+The lesson lists follow HSK Standard Course 1 and were checked against two lesson-by-lesson word lists.
+
+## Using it as a website
+
+Everything is in `index.html`. It needs no build step and no server code.
+
+Your own words and progress are saved in the browser you use, on that device. Clearing that site's data in the browser removes them, so use **Backup** on the home page now and then. **Copy backup** or **Save as file** gives you a backup, and **Restore** loads one into another browser or device.
+
+On Android, open the site in Chrome and choose **Add to Home screen** to use it like an app. It also works offline after the first visit.
+
+If a word doesn't play, check that a Chinese voice is installed in your phone's text-to-speech settings.
+
+## Hosting with GitHub Pages
+
+1. Make the repository public (Settings, General, Danger zone, Change visibility).
+2. In Settings, Pages, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, and save.
+3. After a minute the app is at `https://<your-user-name>.github.io/mandarin-words/`.
