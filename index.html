@@ -6,7 +6,7 @@
 <title>Mandarin words</title>
 <meta name="theme-color" content="#b42f1d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23b42f1d%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2238%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22serif%22%3E%E5%AD%97%3C/text%3E%3C/svg%3E">
-<meta name="claude:search" content="A personal Mandarin vocabulary app organised by the 15 lessons of HSK Standard Course 1. You browse each lesson's words with characters, pinyin and English, add your own words, hear them spoken, practise with flashcards and quizzes that track which words are learned and which need review, and play the textbook's 86 audio tracks from an Audio tab. It looks like a clean phone app with a red seal-style hero and lesson cards, similar to a flashcard or spaced-repetition app.">
+<meta name="claude:search" content="A personal Mandarin vocabulary app organised by the 15 lessons of HSK Standard Course 1. You browse each lesson's words with characters, pinyin and English, add your own words with suggestions from a 44,000-word Chinese-English dictionary as you type characters, pinyin or English, hear them spoken, practise with flashcards and quizzes that track which words are learned and which need review, and play the textbook's 86 audio tracks from an Audio tab. It looks like a clean phone app with a red seal-style hero and lesson cards, similar to a flashcard or spaced-repetition app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
@@ -148,6 +148,18 @@ button.qcard{color:var(--ink)}
 .field span{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:6px}
 .field input,.field select{width:100%;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-size:16px}
 .field input.hzin{font-family:var(--hz);font-size:24px}
+.sug{list-style:none;margin:6px 0 0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sug:empty{display:none}
+.sug li+li{border-top:1px solid var(--line)}
+.sug button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;text-align:start;border:0;background:transparent;color:var(--ink);padding:10px 14px;min-height:56px;font:inherit}
+.sug button:hover,.sug button:focus-visible{background:var(--redsoft)}
+.sug .sh{font-size:22px;grid-row:span 2}
+.sug .sp{font-weight:600;color:var(--red)}
+.sug .se{grid-column:2;color:var(--mute);font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug .sl{grid-column:3;grid-row:1 / span 2;font-size:11px;font-weight:600;color:var(--mute);text-align:end;line-height:1.3}
+.sug .note{padding:10px 14px;color:var(--mute);font-size:14px}
+.dictnote{margin:14px 0 0;color:var(--mute);font-size:13px}
+.dictnote a{color:inherit}
 .preview{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;gap:16px;align-items:center}
 .preview .hz{font-size:44px;line-height:1.1}
 .field textarea{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px 14px;font:13px/1.4 ui-monospace,monospace}
@@ -600,15 +612,98 @@ function vAdd() {
   const opts = CHAPS.map(c => '<option value="' + c.id + '"' + (f.ch === c.id ? ' selected' : '') + '>' + label(c.id) + ' · ' + esc(c.zh) + '</option>').join('');
   return '<div class="top"><div class="wrap"><button class="back" data-act="cancel-add">‹ Back</button><h2></h2></div></div><div class="wrap"><div class="ph"><p class="kick">' + (editing ? 'Edit your word' : 'Add a word') + '</p><h1>' + (editing ? 'Change ' + esc(editing.h) : 'Save a word from class') + '</h1></div>' +
    '<form id="addForm" novalidate>' +
-   '<label class="field"><span>Characters</span><input id="fH" class="hzin" lang="zh" autocomplete="off" required placeholder="例如 咖啡" value="' + esc(f.h) + '"></label>' +
-   '<label class="field"><span>Pinyin (type ka1fei1 and the tones are added)</span><input id="fP" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="kāfēi" value="' + esc(f.p) + '"></label>' +
-   '<label class="field"><span>Meaning</span><input id="fE" autocomplete="off" required placeholder="coffee" value="' + esc(f.e) + '"></label>' +
+   '<label class="field"><span>Characters</span><input id="fH" class="hzin" lang="zh" autocomplete="off" required placeholder="例如 咖啡, or type kafei or coffee" aria-controls="sugH" value="' + esc(f.h) + '"></label><ul class="sug" id="sugH" aria-label="Suggestions"></ul>' +
+   '<label class="field"><span>Pinyin (type ka1fei1 and the tones are added)</span><input id="fP" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="kāfēi" aria-controls="sugP" value="' + esc(f.p) + '"></label><ul class="sug" id="sugP" aria-label="Suggestions"></ul>' +
+   '<label class="field"><span>Meaning</span><input id="fE" autocomplete="off" required placeholder="coffee" aria-controls="sugE" value="' + esc(f.e) + '"></label><ul class="sug" id="sugE" aria-label="Suggestions"></ul>' +
    '<label class="field"><span>Lesson</span><select id="fC">' + opts + '</select></label>' +
    '<div class="preview" aria-live="polite"><span class="hz" id="pvH">' + esc(f.h || '字') + '</span><div><div class="wp" id="pvP">' + esc(toneMarks(f.p) || 'pinyin') + '</div><div class="we" id="pvE">' + esc(f.e || 'meaning') + '</div></div></div>' +
    '<p class="err" id="fErr"></p>' +
-   '<div class="row"><button class="btn" type="submit">' + (editing ? 'Save changes' : 'Add word') + '</button>' + (editing ? '<button class="btn ghost" type="button" data-act="delete" data-id="' + esc(editing.id) + '">Delete word</button>' : '') + '</div></form></div>';
+   '<div class="row"><button class="btn" type="submit">' + (editing ? 'Save changes' : 'Add word') + '</button>' + (editing ? '<button class="btn ghost" type="button" data-act="delete" data-id="' + esc(editing.id) + '">Delete word</button>' : '') + '</div></form>' +
+   '<p class="dictnote">Type in any box and pick a match to fill in all three. Suggestions come from <a href="https://cc-cedict.org/wiki/" target="_blank" rel="noopener">CC-CEDICT</a> (MDBG, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), with HSK levels from <a href="https://github.com/drkameleon/complete-hsk-vocabulary" target="_blank" rel="noopener">complete-hsk-vocabulary</a>.</p></div>';
 }
 const blankForm = ch => ({h:'', p:'', e:'', ch:ch || (S.view === 'chapter' && S.ch) || 'x'});
+/* ---------- dictionary suggestions for Add word (CC-CEDICT, CC BY-SA 4.0) ---------- */
+// dict.json: one [characters, pinyin, English, HSK level?] per line, most useful words first
+let DICT = null, dictP = null, dictErr = false, SUG = [], sugTimer = 0, sugFor = null;
+const HZ = /[\u3400-\u9fff\uf900-\ufaff]/;
+const TONE = {'ā':'a','á':'a','ǎ':'a','à':'a','ē':'e','é':'e','ě':'e','è':'e','ī':'i','í':'i','ǐ':'i','ì':'i','ō':'o','ó':'o','ǒ':'o','ò':'o','ū':'u','ú':'u','ǔ':'u','ù':'u','ǖ':'ü','ǘ':'ü','ǚ':'ü','ǜ':'ü'};
+const pyKey = s => String(s).toLowerCase().replace(/[\s'’·-]/g, '').replace(/u:|v/g, 'ü');
+const pyBase = s => s.replace(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/g, c => TONE[c]);
+function loadDict() {
+  if (DICT || dictP) return dictP;
+  dictErr = false;
+  dictP = fetch('dict.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(rows => {
+    DICT = rows.map((r, i) => { const k = pyKey(r[1]); return {h:r[0], p:r[1], e:r[2], l:r[3] || 0, r:i, k, b:pyBase(k), el:r[2].toLowerCase()}; });
+    if (sugFor) runSug(sugFor);
+  }).catch(() => { dictErr = true; dictP = null; if (sugFor) runSug(sugFor); });
+  return dictP;
+}
+// pinyin match: unmarked letters in what you type match any tone; marked ones must match exactly
+function pyPrefix(q, k) {
+  if (q.length > k.length) return false;
+  for (let i = 0; i < q.length; i++) { const a = q[i], b = k[i]; if (a !== b && (TONE[b] !== a)) return false; }
+  return true;
+}
+function searchDict(raw, field) {
+  const q0 = raw.trim(); if (!q0 || !DICT) return [];
+  const t = [[], [], [], []], N = 8;
+  const add = (n, w) => { if (t[n].length < 40) t[n].push(w); };
+  if (HZ.test(q0)) {
+    const q = q0.replace(/\s/g, '');
+    for (const w of DICT) { if (w.h === q) add(0, w); else if (w.h.startsWith(q)) add(1, w); else if (t[2].length < 40 && w.h.includes(q)) add(2, w); }
+  } else if (field === 'fE') {
+    const q = q0.toLowerCase().replace(/^to\s+/, '').replace(/\s+/g, ' ');
+    if (q.length < 2) return [];
+    for (const w of DICT) {
+      const el = w.el; let i = el.indexOf(q); if (i < 0) continue;
+      // exact meaning first (a word whose only meaning it is, then first meaning, then any), weighed by how common the word is
+      let tier = 4, sc = 1e9;
+      const senses = el.split('; ');
+      senses.forEach((sense, n) => {
+        const s = sense.replace(/^(\([^)]*\)\s*)+/, '').replace(/^to\s+/, '');
+        if (s === q) { tier = 0; sc = Math.min(sc, w.r + (senses.length === 1 ? -3000 : n ? 3000 : 0)); }
+        else if (tier > 1 && s.startsWith(q) && !/[a-z]/.test(s[q.length] || '')) tier = 1;
+      });
+      if (tier > 1) while (i >= 0) { if ((i === 0 || !/[a-z]/.test(el[i - 1])) && !/[a-z]/.test(el[i + q.length] || '')) { tier = 2; break; } i = el.indexOf(q, i + 1); }
+      if (tier === 0) t[0].push([sc, w]); else if (tier < 4) add(tier, w);
+    }
+    t[0] = t[0].sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  } else {
+    const q = pyKey(toneMarks(q0.replace(/\s+/g, ' ')));
+    if (!/[a-zü]/.test(pyBase(q))) return [];
+    const qb = pyBase(q), marked = q !== qb;
+    for (const w of DICT) {
+      if (!w.b.startsWith(qb)) continue;
+      if (marked && !pyPrefix(q, w.k)) continue;
+      add(w.b.length === qb.length ? 0 : 1, w);
+    }
+  }
+  return [].concat(...t).slice(0, N);
+}
+function runSug(id) {
+  sugFor = id;
+  ['sugH', 'sugP', 'sugE'].forEach(x => { const el = $('#' + x); if (el && x !== 'sug' + id.slice(1)) el.innerHTML = ''; });
+  const box = $('#sug' + id.slice(1)), inp = $('#' + id);
+  if (!box || !inp) return;
+  const v = inp.value.trim();
+  if (!v || (S.edit && !inp.dataset.typed)) { box.innerHTML = ''; SUG = []; return; }
+  if (!DICT) { box.innerHTML = '<li class="note">' + (dictErr ? 'Couldn\'t load the dictionary. Check your connection, then type again.' : 'Loading the dictionary…') + '</li>'; loadDict(); return; }
+  SUG = searchDict(v, id);
+  const have = {}; all().forEach(w => { if (!have[w.h]) have[w.h] = w.ch; });
+  box.innerHTML = SUG.length ? SUG.map((w, i) => '<li><button type="button" data-act="sug-pick" data-i="' + i + '"><span class="sh hz" lang="zh">' + esc(w.h) + '</span><span class="sp">' + esc(w.p) + '</span><span class="sl">' + (have[w.h] ? 'In ' + esc(label(have[w.h])) : '') + (have[w.h] && w.l ? '<br>' : '') + (w.l ? 'HSK ' + (w.l >= 7 ? '7-9' : w.l) : '') + '</span><span class="se">' + esc(w.e) + '</span></button></li>').join('')
+    : (v.length < 2 && id === 'fE' ? '' : '<li class="note">No match in the dictionary. You can still type it yourself.</li>');
+}
+function pickSug(i) {
+  const w = SUG[i]; if (!w) return;
+  // drop tags like (loanword) or (bound form) from the meaning you save
+  const en = w.e.split('; ').map(x => x.replace(/^(\([^)]*\)\s*)+/, '') || x).join('; ');
+  $('#fH').value = w.h; $('#fP').value = w.p; $('#fE').value = en;
+  const f = readForm();
+  $('#pvH').textContent = f.h; $('#pvP').textContent = f.p; $('#pvE').textContent = f.e; $('#fErr').textContent = '';
+  ['sugH', 'sugP', 'sugE'].forEach(x => { const el = $('#' + x); if (el) el.innerHTML = ''; });
+  SUG = []; sugFor = null;
+}
+
 /* ---------- backup: move your words and progress between copies of the app ---------- */
 function backupPanel() {
   const n = custom.length, m = Object.keys(prog).length;
@@ -914,6 +1009,7 @@ document.addEventListener('click', e => {
       toast('Deleted ' + w.h, () => { saveWord(w); if (p) { prog[id] = p; saveProg(id); } render(); });
       go('lesson-' + ch); break;
     }
+    case 'sug-pick': pickSug(+a.dataset.i); break;
     case 'track': if (A.ok) { e.preventDefault(); auLoad(+a.dataset.i, true); } break;
     case 'a-play': { const el = auEl(); if (el.paused) el.play().catch(() => {}); else el.pause(); break; }
     case 'a-prev': auLoad(A.cur - 1, true); break;
@@ -929,8 +1025,10 @@ document.addEventListener('input', e => {
     const f = readForm();
     $('#pvH').textContent = f.h || '字'; $('#pvP').textContent = toneMarks(f.p) || 'pinyin'; $('#pvE').textContent = f.e || 'meaning';
     $('#fErr').textContent = '';
+    if (e.target.id !== 'fC') { e.target.dataset.typed = '1'; clearTimeout(sugTimer); const id = e.target.id; sugTimer = setTimeout(() => runSug(id), DICT ? 90 : 0); }
   }
 });
+document.addEventListener('focusin', e => { if (['fH', 'fP', 'fE'].includes(e.target.id)) { loadDict(); if (sugFor && sugFor !== e.target.id) runSug(e.target.id); } });
 document.addEventListener('change', e => {
   if (e.target.id === 'fC') readForm();
   if (e.target.id === 'aRate') { A.rate = +e.target.value; if (A.el) A.el.playbackRate = A.rate; }
@@ -952,6 +1050,7 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && S.sheet) { S.sheet = null; sheet(); }
+  if (e.key === 'Escape' && sugFor) { ['sugH', 'sugP', 'sugE'].forEach(x => { const el = $('#' + x); if (el) el.innerHTML = ''; }); sugFor = null; }
   if (S.view === 'session' && S.sess && !e.target.closest('input,textarea,select')) {
     const s = S.sess;
     if (s.mode === 'flash' && (e.key === ' ' || e.key === 'Enter') && !s.flipped) { e.preventDefault(); s.flipped = true; render(); }
