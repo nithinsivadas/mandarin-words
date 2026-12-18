@@ -7,6 +7,7 @@ A small phone-friendly app for learning HSK 1 vocabulary lesson by lesson.
 - Practise with flashcards and four quiz types, filtered by lesson.
 - Tracks which words are new, being learned, learned, and due for review.
 - Tap a word to hear it in Mandarin, using your device's Chinese voice.
+- Play the textbook's 86 audio tracks, lesson by lesson, from the **Audio** tab. They stream from the publisher's site (Beijing Language and Culture University Press).
 
 The lesson lists follow HSK Standard Course 1 and were checked against two lesson-by-lesson word lists.
 
